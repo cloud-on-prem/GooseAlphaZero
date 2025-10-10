@@ -6,25 +6,111 @@ An interactive AI tutor for Reinforcement Learning fundamentals using AlphaZero 
 
 This project provides a custom MCP (Model Context Protocol) extension that integrates with Goose Desktop to create an interactive learning experience for AlphaZero development concepts. The tutor follows a structured "Five-Act Interactive Lesson" curriculum covering Reinforcement Learning fundamentals.
 
+## 🚀 Quick Installation
+
+**Get started in under 5 minutes with our one-line installer!**
+
+### macOS / Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/PaulConyngham/GooseAlphaZero/main/scripts/install.sh | bash
+```
+
+<details>
+<summary><b>Windows Installation (click to expand)</b></summary>
+
+### Windows (PowerShell)
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/PaulConyngham/GooseAlphaZero/main/scripts/install.ps1 | iex
+```
+
+</details>
+
+The installation wizard will:
+- ✅ Check prerequisites (Python 3.10+, Git, uv)
+- ✅ Install missing tools automatically
+- ✅ Download the AlphaZero MCP extension
+- ✅ Set up dependencies
+- ✅ Generate next-step instructions for Goose Desktop
+
+**After installation**, follow the displayed instructions to configure Goose Desktop (typically steps 6-8 below).
+
+---
+
+---
+
 ## Prerequisites
 
 - macOS, Windows, or Linux
 - Python 3.10 or higher
 - Internet connection for API access
 
-## Installation
+---
 
-### ⚡ Using uv (Recommended)
+## Part 1: Environment Setup
 
-**uv** is a fast Python package installer and environment manager. It's **10-100x faster** than traditional tools.
+Choose **ONE** of the following methods to set up your environment:
+
+### Option A: Automatic Installation (Recommended) ✨
+
+Already completed if you used the quick installation command above!
+
+### Option B: Manual Installation with uv
+
+**uv** is a fast Python package installer and environment manager (10-100x faster than traditional tools).
 
 👉 **[Complete uv Setup Guide](UV_GETTING_STARTED.md)**
 
+### Option C: Manual Installation with Conda
+
+<details>
+<summary><b>Click to expand Conda installation instructions</b></summary>
+
+#### 1. Download AlphaZero MCP Extension
+
+Download the AlphaZero MCP extension package:
+
+>> **[Download alphazero-mcp.zip](alphazero-mcp.zip)**
+
+![configure providers](images/downloadext.png)
+
+#### 2. Extract and Install the Extension
+
+1. Unzip the `alphazero-mcp.zip` file
+2. Move the extracted folder to a permanent location on your system
+3. Note the full path - you'll need this for configuration
+
+**Example path structure:**
+```
+/Users/YourUsername/alphazero-mcp/src/alphazero_mcp/server.py
+```
+
+#### 3. Create Conda Environment
+
+```bash
+# Clone or download this repository first
+cd GooseAlphaZero
+
+# Create conda environment
+conda env create -f environment.yml  # macOS/Linux
+# Or: conda env create -f environment_windows.yml  # Windows
+
+# Activate environment
+conda activate alphazero
+
+# Install MCP extension dependencies
+cd alphazero-mcp
+pip install mcp[cli]>=1.2.0 requests>=2.32.3
+```
+
+</details>
+
 ---
 
-### Alternative: Using Conda
+## Part 2: Goose Desktop Configuration
 
-## Installation Instructions (Conda)
+**Complete these steps regardless of which environment setup method you chose above.**
 
 ### 1. Install Goose Desktop App
 
@@ -36,30 +122,11 @@ Follow the installation instructions for your operating system.
 
 ### 2. Get OpenRouter API Key
 
-Using the link that has already been provided, get a goose OpenRouter API key.
+Using the link that has already been provided, get a Goose OpenRouter API key.
 
 Save the API key securely - you'll need it for configuration.
 
-### 3. Download AlphaZero MCP Extension
-
-Download the AlphaZero MCP extension package:
-
->> **[Download alphazero-mcp.zip](alphazero-mcp.zip)**
-
-![configure providers](images/downloadext.png)
-
-### 4. Extract and Install the Extension
-
-1. Unzip the `alphazero-mcp.zip` file
-2. Move the extracted folder to a permanent location on your system
-3. Note the full path to the `server.py` file - you'll need this for configuration
-
-**Example path structure:**
-```
-/Users/YourUsername/alphazero-mcp/src/alphazero_mcp/server.py
-```
-
-### 5. Configure Goose for OpenRouter
+### 3. Configure Goose for OpenRouter
 
 1. Open Goose Desktop application
 2. Navigate to Settings
@@ -86,7 +153,7 @@ and select **Anthropic Claude Sonnet 4** as the model
 
 ![Choose Claude 4 Sonnet as the model](images/switchmodels.png)
 
-### 6. Add Custom Extension
+### 4. Add Custom Extension
 
 1. In Goose, click the **Extensions** tab
 
@@ -117,11 +184,11 @@ uvx --from /Users/YourUsername/GooseAlphaZero/alphazero-mcp alphazero-mcp
 
 ![GAZ Extension Properties](images/extproperties.png)
 
-### 7. Disable Memory Extension
+### 5. Disable Memory Extension
 
 **Important:** Ensure the "memory" extension is switched off, as it has been known to cause issues with this custom extension.
 
-### 8. Launch the AlphaZero Tutor
+### 6. Launch the AlphaZero Tutor
 
 In this step we are loading the main prompt. Copy and paste the following URL into your browser or Goose application to launch the AlphaZero Development Tutor:
 
@@ -166,6 +233,9 @@ If you encounter issues:
 2. Verify your OpenRouter API key is working
 3. Ensure the extension path is correct
 4. Try restarting Goose Desktop
+
+**Still need help?** See [TROUBLESHOOTING](./TROUBLESHOOTING.md)
+
 
 ## Project Structure
 
