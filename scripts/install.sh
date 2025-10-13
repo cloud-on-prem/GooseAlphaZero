@@ -547,12 +547,58 @@ clone_or_download_repository() {
   local extracted_dir
   extracted_dir=$(find "${temp_dir}" -mindepth 1 -maxdepth 1 -type d | head -1)
 
+  # Debug: Check what was extracted
+  log_message "INFO" "repository" "Extracted directory: ${extracted_dir}" 0
+
+  if [[ -z "${extracted_dir}" ]] || [[ ! -d "${extracted_dir}" ]]; then
+    print_error "Failed to find extracted directory in ${temp_dir}" "repository"
+    log_message "ERROR" "repository" "No extracted directory found" 0
+    rm -rf "${temp_dir}"
+    return 1
+  fi
+
+  # Debug: Check for pyproject.toml in extracted directory
+  if [[ ! -f "${extracted_dir}/pyproject.toml" ]]; then
+    print_warning "pyproject.toml not found in extracted directory, checking subdirectories..." "repository"
+    # Sometimes there might be an extra nested directory
+    local nested_dir
+    nested_dir=$(find "${extracted_dir}" -name "pyproject.toml" -type f 2>/dev/null | head -1)
+    if [[ -n "${nested_dir}" ]]; then
+      extracted_dir=$(dirname "${nested_dir}")
+      log_message "INFO" "repository" "Found pyproject.toml in: ${extracted_dir}" 0
+    else
+      print_error "pyproject.toml not found in extracted repository" "repository"
+      log_message "ERROR" "repository" "pyproject.toml missing from extraction" 0
+      rm -rf "${temp_dir}"
+      return 1
+    fi
+  fi
+
   if [[ "${INSTALL_MODE}" == "update" ]]; then
     # Copy files over existing installation (preserve .alphazero_user)
     cp -r "${extracted_dir}"/* "${install_dir}/"
   else
-    # Fresh install - move everything
+    # Fresh install - move contents, not the directory itself
+    # First ensure parent directory exists
     mkdir -p "$(dirname "${install_dir}")"
+
+    # If install_dir already exists (from validation), remove it if empty
+    if [[ -d "${install_dir}" ]]; then
+      # Check if directory is empty (only has . and ..)
+      if [[ $(ls -A "${install_dir}" 2>/dev/null | wc -l) -eq 0 ]]; then
+        rmdir "${install_dir}"
+      else
+        # Directory not empty, copy contents instead
+        cp -r "${extracted_dir}"/* "${install_dir}/"
+        cp -r "${extracted_dir}"/.[!.]* "${install_dir}/" 2>/dev/null || true  # Copy hidden files
+        rm -rf "${temp_dir}"
+        print_success "Repository acquired via ZIP download" "repository"
+        log_message "SUCCESS" "repository" "ZIP download and extraction successful" 0
+        return 0
+      fi
+    fi
+
+    # Move the extracted directory to become the install directory
     mv "${extracted_dir}" "${install_dir}"
   fi
 
