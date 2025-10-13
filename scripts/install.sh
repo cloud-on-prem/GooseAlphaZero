@@ -23,20 +23,182 @@ INSTALL_DIR=""
 INSTALL_MODE="fresh" # fresh | update | reinstall
 
 # === Source shared functions ===
-# Note: If running via curl | bash, we need to handle the case where lib/ doesn't exist yet
-if [[ -f "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh" ]]; then
+# Check if BASH_SOURCE is available (not available when piped via curl | bash)
+SCRIPT_DIR=""
+if [[ -n "${BASH_SOURCE[0]:-}" ]]; then
+  SCRIPT_DIR="$(dirname "${BASH_SOURCE[0]}")"
+fi
+
+# Try to source common.sh if available
+if [[ -n "${SCRIPT_DIR}" ]] && [[ -f "${SCRIPT_DIR}/lib/common.sh" ]]; then
   # shellcheck source=lib/common.sh
-  source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+  source "${SCRIPT_DIR}/lib/common.sh"
 else
-  # Minimal fallback definitions if common.sh not available (shouldn't happen in production)
-  print_error() { echo "ERROR: $1" >&2; }
-  print_info() { echo "INFO: $1"; }
-  print_success() { echo "SUCCESS: $1"; }
-  print_warning() { echo "WARNING: $1"; }
-  log_message() { :; }
-  print_banner() { echo "=== GooseAlphaZero Installer ==="; }
-  format_time() { echo "$1s"; }
-  cleanup_on_exit() { :; }
+  # Complete fallback definitions for curl | bash execution
+  readonly GREEN='\033[0;32m'
+  readonly YELLOW='\033[0;33m'
+  readonly RED='\033[0;31m'
+  readonly BLUE='\033[0;34m'
+  readonly RESET='\033[0m'
+
+  print_error() { echo -e "${RED}✗${RESET} $1" >&2; }
+  print_info() { echo -e "${BLUE}ℹ${RESET} $1" >&2; }
+  print_success() { echo -e "${GREEN}✓${RESET} $1" >&2; }
+  print_warning() { echo -e "${YELLOW}⚠${RESET} $1" >&2; }
+
+  log_message() {
+    local level="$1"
+    local step="$2"
+    local message="$3"
+    local display="${4:-0}"
+
+    # Create log directory if needed
+    mkdir -p "$(dirname "${LOG_FILE}")" 2>/dev/null || true
+
+    # Write to log file
+    local timestamp=$(date '+%Y-%m-%d %H:%M:%S')
+    echo "[${timestamp}] [${level}] [${step}] ${message}" >> "${LOG_FILE}"
+
+    # Optionally display to terminal
+    if [[ ${display} -eq 1 ]]; then
+      echo "[${timestamp}] [${level}] [${step}] ${message}"
+    fi
+  }
+
+  print_banner() {
+    cat <<'EOF' >&2
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🚀 GooseAlphaZero One-Line Installer
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This wizard will guide you through installing
+the GooseAlphaZero MCP extension for Goose Desktop.
+
+Estimated time: 3-5 minutes
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EOF
+    log_message "INFO" "start" "Installation started" 0
+  }
+
+  format_time() {
+    local seconds="$1"
+    local minutes=$((seconds / 60))
+    local remaining_seconds=$((seconds % 60))
+
+    if [[ ${minutes} -gt 0 ]]; then
+      echo "${minutes}m ${remaining_seconds}s"
+    else
+      echo "${remaining_seconds}s"
+    fi
+  }
+
+  cleanup_on_exit() {
+    local exit_code=$?
+    log_message "INFO" "cleanup" "Running cleanup (exit code: ${exit_code})" 0
+
+    # Remove temporary files
+    rm -rf /tmp/goose-install-$$ 2>/dev/null || true
+    rm -rf /tmp/uv-install-$$.log 2>/dev/null || true
+    rm -rf /tmp/uv-sync-$$.log 2>/dev/null || true
+    rm -rf /tmp/uv-python-install-$$.log 2>/dev/null || true
+
+    log_message "INFO" "cleanup" "Cleanup complete" 0
+  }
+
+  show_spinner() {
+    local pid="$1"
+    local message="$2"
+    local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏')
+    local frame_count=${#frames[@]}
+    local frame_idx=0
+
+    # Hide cursor
+    tput civis 2>/dev/null || true
+
+    while kill -0 "${pid}" 2>/dev/null; do
+      printf "\r%s %s" "${frames[$frame_idx]}" "${message}"
+      frame_idx=$(( (frame_idx + 1) % frame_count ))
+      sleep 0.1
+    done
+
+    # Clear spinner line
+    printf "\r%-80s\r" ""
+
+    # Show cursor
+    tput cnorm 2>/dev/null || true
+
+    # Wait for process and return its exit code
+    wait "${pid}"
+    return $?
+  }
+
+  validate_directory_path() {
+    local dir="$1"
+
+    # Expand ~ to $HOME
+    dir="${dir/#\~/$HOME}"
+
+    # Check for shell metacharacters (security check)
+    if [[ "${dir}" =~ [\|\&\;\$\`\\\<\>] ]]; then
+      print_error "Directory path contains unsafe characters: ${dir}"
+      return 1
+    fi
+
+    # Get parent directory
+    local parent_dir
+    parent_dir=$(dirname "${dir}")
+
+    # Check if parent directory exists
+    if [[ ! -d "${parent_dir}" ]]; then
+      # Offer to create parent directories
+      echo "" >&2
+      read -rp "Parent directory '${parent_dir}' does not exist. Create it? [Y/n]: " create_parent </dev/tty >&2
+      # Use a portable way to check for 'n' or 'N'
+      case "${create_parent}" in
+        [nN]|[nN][oO])
+          return 1
+          ;;
+      esac
+      # Create parent directories
+      if ! mkdir -p "${parent_dir}" 2>/dev/null; then
+        print_error "Failed to create parent directory: ${parent_dir}"
+        return 1
+      fi
+    fi
+
+    # Create directory if it doesn't exist
+    if [[ ! -d "${dir}" ]]; then
+      if ! mkdir -p "${dir}" 2>/dev/null; then
+        print_error "Cannot create directory (permission denied): ${dir}"
+        return 1
+      fi
+    fi
+
+    # Test write permissions with temp file
+    if ! touch "${dir}/.test-write-$$" 2>/dev/null; then
+      print_error "No write permissions for directory: ${dir}"
+      return 1
+    fi
+    rm -f "${dir}/.test-write-$$"
+
+    # Check free disk space (require at least 500MB = 512000 KB)
+    if command -v df >/dev/null 2>&1; then
+      local free_space
+      free_space=$(df -k "${dir}" 2>/dev/null | awk 'NR==2 {print $4}')
+      if [[ -n "${free_space}" ]] && [[ ${free_space} -lt 512000 ]]; then
+        local free_mb=$((free_space / 1024))
+        print_error "Insufficient disk space: ${free_mb}MB available, 500MB required"
+        return 1
+      fi
+    fi
+
+    # All validation passed
+    log_message "INFO" "validation" "Directory validated: ${dir}" 0
+    return 0
+  }
 fi
 
 # === Check Prerequisites ===
@@ -394,7 +556,6 @@ install_uv_if_missing() {
   print_info "Installing uv package manager..." "uv"
 
   # Run official uv installer
-  # Note: We capture output to log for debugging in Docker environments
   local install_output="/tmp/uv-install-$$.log"
   (curl -LsSf https://astral.sh/uv/install.sh | sh >"${install_output}" 2>&1) &
   local uv_pid=$!
@@ -482,27 +643,8 @@ install_dependencies() {
   # Create temp file for uv sync output
   local sync_output="/tmp/uv-sync-$$.log"
 
-  # Check if we're in a Docker container and might have SSL issues
-  local uv_extra_args=""
-  if [[ -f /.dockerenv ]] || [[ -n "${DOCKER_CONTAINER}" ]]; then
-    # In Docker, check if ca-certificates is installed
-    if ! command -v update-ca-certificates >/dev/null 2>&1; then
-      print_warning "Docker environment detected without ca-certificates" "dependencies"
-      echo "  Installing ca-certificates for SSL verification..." >&2
-
-      # Try to install ca-certificates if we have permissions
-      if command -v apt-get >/dev/null 2>&1; then
-        apt-get update >/dev/null 2>&1 && apt-get install -y ca-certificates >/dev/null 2>&1 || {
-          print_warning "Could not install ca-certificates automatically" "dependencies"
-          print_info "Using fallback: trusting PyPI hosts for this installation" "dependencies"
-          export UV_TRUSTED_HOST="pypi.org files.pythonhosted.org"
-        }
-      fi
-    fi
-  fi
-
   # Run uv sync in background, capturing output
-  uv sync ${uv_extra_args} >"${sync_output}" 2>&1 &
+  uv sync >"${sync_output}" 2>&1 &
   local sync_pid=$!
 
   if ! show_spinner ${sync_pid} "Installing dependencies via uv sync..."; then
