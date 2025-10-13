@@ -68,16 +68,22 @@ else
   print_banner() {
     cat <<'EOF' >&2
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🚀 GooseAlphaZero One-Line Installer
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ██████╗  ██████╗  ██████╗ ███████╗███████╗     █████╗ ██╗     ██████╗ ██╗  ██╗ █████╗     ███████╗███████╗██████╗  ██████╗
+██╔════╝ ██╔═══██╗██╔═══██╗██╔════╝██╔════╝    ██╔══██╗██║     ██╔══██╗██║  ██║██╔══██╗    ╚══███╔╝██╔════╝██╔══██╗██╔═══██╗
+██║  ███╗██║   ██║██║   ██║███████╗█████╗      ███████║██║     ██████╔╝███████║███████║      ███╔╝ █████╗  ██████╔╝██║   ██║
+██║   ██║██║   ██║██║   ██║╚════██║██╔══╝      ██╔══██║██║     ██╔═══╝ ██╔══██║██╔══██║     ███╔╝  ██╔══╝  ██╔══██╗██║   ██║
+╚██████╔╝╚██████╔╝╚██████╔╝███████║███████╗    ██║  ██║███████╗██║     ██║  ██║██║  ██║    ███████╗███████╗██║  ██║╚██████╔╝
+ ╚═════╝  ╚═════╝  ╚═════╝ ╚══════╝╚══════╝    ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝    ╚══════╝╚══════╝╚═╝  ╚═╝ ╚═════╝
 
-This wizard will guide you through installing
-the GooseAlphaZero MCP extension for Goose Desktop.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🚀 GooseAlphaZero One-Line Installer
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This wizard will guide you through installing the GooseAlphaZero MCP extension for Goose Desktop.
 
 Estimated time: 3-5 minutes
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 EOF
     log_message "INFO" "start" "Installation started" 0
@@ -771,17 +777,14 @@ generate_completion_message() {
   echo "✅ Installation complete! (${formatted_time})" >&2
   echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" >&2
   echo "" >&2
-  echo "Next steps:" >&2
+  echo "⚠️  IMPORTANT: Copy this MCP command (you'll need it when setting up Goose)" >&2
   echo "" >&2
-  echo "1. Open Goose → Extensions" >&2
+  echo "   ┌────────────────────────────────────────────────────────────────────────────────┐" >&2
+  echo "   │ uvx --from \"${install_dir}/alphazero-mcp\" alphazero-mcp" >&2
+  echo "   └────────────────────────────────────────────────────────────────────────────────┘" >&2
   echo "" >&2
-  echo "2. + Add Custom Extension with:" >&2
-  echo "   Name: alphazero_api" >&2
-  echo "   Type: STDIO" >&2
-  echo "   Command: uvx --from \"${install_dir}/alphazero-mcp\" alphazero-mcp" >&2
-  echo "" >&2
-  echo "3. Follow the full setup guide:" >&2
-  echo "   https://github.com/PaulConyngham/GooseAlphaZero#setup" >&2
+  echo "Next: Set up OpenRouter and configure Goose" >&2
+  echo "👉 https://github.com/PaulConyngham/GooseAlphaZero#-setting-up-openrouter" >&2
   echo "" >&2
   echo "Installation log: ${LOG_FILE}" >&2
   echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" >&2

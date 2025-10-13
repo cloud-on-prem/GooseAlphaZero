@@ -98,16 +98,22 @@ if ($scriptDir -and (Test-Path "$scriptDir\lib\common.ps1")) {
     function Print-Banner {
         Write-Host @"
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🚀 GooseAlphaZero One-Line Installer
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ██████╗  ██████╗  ██████╗ ███████╗███████╗     █████╗ ██╗     ██████╗ ██╗  ██╗ █████╗     ███████╗███████╗██████╗  ██████╗
+██╔════╝ ██╔═══██╗██╔═══██╗██╔════╝██╔════╝    ██╔══██╗██║     ██╔══██╗██║  ██║██╔══██╗    ╚══███╔╝██╔════╝██╔══██╗██╔═══██╗
+██║  ███╗██║   ██║██║   ██║███████╗█████╗      ███████║██║     ██████╔╝███████║███████║      ███╔╝ █████╗  ██████╔╝██║   ██║
+██║   ██║██║   ██║██║   ██║╚════██║██╔══╝      ██╔══██║██║     ██╔═══╝ ██╔══██║██╔══██║     ███╔╝  ██╔══╝  ██╔══██╗██║   ██║
+╚██████╔╝╚██████╔╝╚██████╔╝███████║███████╗    ██║  ██║███████╗██║     ██║  ██║██║  ██║    ███████╗███████╗██║  ██║╚██████╔╝
+ ╚═════╝  ╚═════╝  ╚═════╝ ╚══════╝╚══════╝    ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝    ╚══════╝╚══════╝╚═╝  ╚═╝ ╚═════╝
 
-This wizard will guide you through installing
-the GooseAlphaZero MCP extension for Goose Desktop.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🚀 GooseAlphaZero One-Line Installer
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This wizard will guide you through installing the GooseAlphaZero MCP extension for Goose Desktop.
 
 Estimated time: 3-5 minutes
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 "@
         Log-Message -Level "INFO" -Step "start" -Message "Installation started" -Display 0
@@ -719,17 +725,14 @@ function Generate-CompletionMessage {
     Write-Host "✅ Installation complete! ($formattedTime)"
     Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     Write-Host ""
-    Write-Host "Next steps:"
+    Write-Host "⚠️  IMPORTANT: Copy this MCP command (you'll need it when setting up Goose)" -ForegroundColor Yellow
     Write-Host ""
-    Write-Host "1. Open Goose Desktop → Settings → Extensions"
+    Write-Host "   ┌────────────────────────────────────────────────────────────────────────────────┐"
+    Write-Host "   │ uvx --from `"$InstallDir\alphazero-mcp`" alphazero-mcp"
+    Write-Host "   └────────────────────────────────────────────────────────────────────────────────┘"
     Write-Host ""
-    Write-Host "2. Add Custom Extension with:"
-    Write-Host "   Name: alphazero_api"
-    Write-Host "   Type: STDIO"
-    Write-Host "   Command: uvx --from `"$InstallDir\alphazero-mcp`" alphazero-mcp"
-    Write-Host ""
-    Write-Host "3. Follow the full setup guide:"
-    Write-Host "   https://github.com/PaulConyngham/GooseAlphaZero#setup"
+    Write-Host "Next: Set up OpenRouter and configure Goose"
+    Write-Host "👉 https://github.com/PaulConyngham/GooseAlphaZero#-setting-up-openrouter"
     Write-Host ""
     Write-Host "Installation log: $script:LogFile"
     Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
