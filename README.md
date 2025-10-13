@@ -149,7 +149,7 @@ Save the API key securely - you'll need it for configuration.
 
 ![Goose OpenRouter Configuration](images/switch.png)
 
-and select **Anthropic Claude Sonnet 4** as the model
+and select **Anthropic Claude Sonnet 4.5** as the model
 
 ![Choose Claude 4 Sonnet as the model](images/switchmodels.png)
 
