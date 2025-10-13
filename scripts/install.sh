@@ -215,6 +215,28 @@ check_prerequisites() {
   else
     HAS_GIT=0
     print_warning "Git not found - will use ZIP download fallback" "prerequisites"
+
+    # If Git is not available, we need unzip for the ZIP fallback
+    if ! command -v unzip >/dev/null 2>&1; then
+      print_error "Neither Git nor unzip found" "prerequisites"
+      echo "" >&2
+      echo "Please install one of these packages before continuing:" >&2
+      echo "" >&2
+      echo "Option 1 - Install Git (recommended):" >&2
+      echo "  Ubuntu/Debian: apt-get update && apt-get install -y git" >&2
+      echo "  RHEL/CentOS:   yum install -y git" >&2
+      echo "  Alpine:        apk add git" >&2
+      echo "  macOS:         brew install git" >&2
+      echo "" >&2
+      echo "Option 2 - Install unzip:" >&2
+      echo "  Ubuntu/Debian: apt-get update && apt-get install -y unzip" >&2
+      echo "  RHEL/CentOS:   yum install -y unzip" >&2
+      echo "  Alpine:        apk add unzip" >&2
+      echo "  macOS:         brew install unzip" >&2
+      echo "" >&2
+      return 1
+    fi
+    print_success "unzip found for ZIP fallback" "prerequisites"
   fi
 
   # Check for curl or wget (required for uv installation and ZIP fallback)
@@ -507,7 +529,7 @@ clone_or_download_repository() {
     return 1
   fi
 
-  # Extract ZIP
+  # Extract ZIP (unzip availability already checked in prerequisites)
   log_message "INFO" "repository" "Extracting ZIP archive" 0
 
   (unzip -q "${zip_file}" -d "${temp_dir}") &
